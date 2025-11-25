@@ -2,139 +2,255 @@
 
 Sistema de Gestión de Cursos para CEPREUNA - Centro Preuniversitario UNA Puno
 
-## Requisitos
+## URL de Producción
 
-- Node.js 18+
-- npm 9+
-- Una cuenta de Google con acceso al Google Spreadsheet de datos
-- Una cuenta de GitHub para el despliegue
+**https://canazachyub.github.io/aula-sinapsis/**
 
-## Instalación
+## Descripción
 
-1. Clonar el repositorio:
-```bash
-git clone https://github.com/tu-usuario/aula-sinapsis.git
-cd aula-sinapsis
-```
+Aplicación web responsiva que permite a estudiantes de CEPREUNA acceder a material de estudio organizado por semanas y áreas académicas (Ingenierías, Biomédicas, Sociales). Incluye acceso a PDFs, solucionarios y quizzes de Quizizz.
 
-2. Instalar dependencias:
-```bash
-npm install
-```
+## Características Principales
 
-3. Iniciar el servidor de desarrollo:
-```bash
-npm run dev
-```
-
-## Configuración del Backend (Google Apps Script)
-
-### Paso 1: Crear el Web App
-
-1. Ir a [Google Apps Script](https://script.google.com)
-2. Crear un nuevo proyecto
-3. Copiar el contenido de `api.gs` en el editor
-4. Guardar el proyecto
-
-### Paso 2: Desplegar como Web App
-
-1. Click en **Implementar** → **Nueva implementación**
-2. Seleccionar tipo: **App web**
-3. Configurar:
-   - Descripción: "API Aula Virtual SINAPSIS"
-   - Ejecutar como: **Yo**
-   - Quién tiene acceso: **Cualquier persona**
-4. Click en **Implementar**
-5. Copiar la URL del Web App
-
-### Paso 3: Configurar la URL en el Frontend
-
-1. Abrir `src/utils/constants.ts`
-2. Reemplazar `TU_SCRIPT_ID_AQUI` con tu URL:
-```typescript
-export const API_BASE_URL = 'https://script.google.com/macros/s/TU_SCRIPT_ID_REAL/exec';
-```
-
-## Estructura del Google Spreadsheet
-
-El Spreadsheet debe tener:
-
-### Hojas de Semanas (SEMANA 1, SEMANA 2, etc.)
-Columnas requeridas:
-- CICLO (URL de imagen)
-- Curso
-- Tema
-- Subtema
-- Area (Ingenerias/Biomedicas/Sociales)
-- PDF CEPRE (URL de Google Drive)
-- Solucionario (URL de Google Drive)
-- Quizizz (URL de Quizizz)
-
-### Hoja USUARIOS
-Columnas requeridas:
-- CORREO
-- USUARIO
-- AREA (Ingenerias/Biomedicas/Sociales)
-- CICLO
-
-## Despliegue en GitHub Pages
-
-### Opción 1: Automático con GitHub Actions
-
-1. Subir el código a GitHub:
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/tu-usuario/aula-sinapsis.git
-git push -u origin main
-```
-
-2. En GitHub, ir a **Settings** → **Pages**
-3. En "Build and deployment":
-   - Source: **GitHub Actions**
-4. El deploy se ejecutará automáticamente
-
-### Opción 2: Manual
-
-1. Compilar el proyecto:
-```bash
-npm run build
-```
-
-2. El contenido de `dist/` puede desplegarse en cualquier hosting estático
-
-## URLs de Acceso
-
-Después del despliegue, las URLs serán:
-
-- **Ingenierías**: `https://tu-usuario.github.io/aula-sinapsis/#/ingenerias`
-- **Biomédicas**: `https://tu-usuario.github.io/aula-sinapsis/#/biomedicas`
-- **Sociales**: `https://tu-usuario.github.io/aula-sinapsis/#/sociales`
-
-## Sistema de Autenticación
-
-- Los usuarios se autentican con su correo electrónico
-- El correo debe estar registrado en la hoja USUARIOS del Spreadsheet
-- Cada usuario solo puede acceder al área asignada en su registro
-- La sesión se mantiene en localStorage
-
-## Scripts Disponibles
-
-- `npm run dev` - Inicia servidor de desarrollo
-- `npm run build` - Compila para producción
-- `npm run preview` - Preview de la compilación
+- **Autenticación por correo** - Los usuarios acceden con el correo registrado
+- **Sistema multi-área** - Un usuario puede tener acceso a 1, 2 o 3 áreas
+- **Vista responsiva** - Diseño adaptado para móvil (cards) y desktop (tabla)
+- **Filtros dinámicos** - Por semana y por área
+- **Caché de datos** - 5 minutos para reducir llamadas a la API
+- **Deploy automático** - GitHub Actions despliega en cada push a main
 
 ## Tecnologías
 
-- React 18
-- TypeScript
-- Vite
-- React Router v6
-- Tailwind CSS
-- Google Apps Script (Backend)
+| Frontend | Backend | Deploy |
+|----------|---------|--------|
+| React 18 | Google Apps Script | GitHub Pages |
+| TypeScript | Google Sheets (BD) | GitHub Actions |
+| Vite 5 | - | - |
+| React Router v6 | - | - |
+| CSS puro (sin Tailwind) | - | - |
+| Bootstrap Icons | - | - |
+
+## Estructura del Proyecto
+
+```
+aula-sinapsis/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml          # GitHub Actions para deploy automático
+├── src/
+│   ├── components/
+│   │   ├── DataTable.tsx       # Tabla de datos y vista de cards móvil
+│   │   ├── Header.tsx          # Cabecera con logo y botones
+│   │   ├── LoginForm.tsx       # Formulario de login
+│   │   ├── Sidebar.tsx         # Panel lateral con filtros y navegación
+│   │   ├── MobileNav.tsx       # Navegación inferior móvil
+│   │   ├── ImageModal.tsx      # Modal para ver imágenes
+│   │   ├── Toast.tsx           # Notificaciones
+│   │   ├── TableViewToggle.tsx # Toggle vista compacta/completa
+│   │   └── index.ts            # Exports
+│   ├── context/
+│   │   └── AuthContext.tsx     # Contexto de autenticación
+│   ├── hooks/
+│   │   ├── useWeekData.ts      # Hook para datos de semanas
+│   │   ├── useSidebar.ts       # Hook para estado del sidebar
+│   │   ├── useToast.ts         # Hook para notificaciones
+│   │   └── index.ts
+│   ├── pages/
+│   │   ├── AreaPage.tsx        # Página principal de área (reutilizable)
+│   │   ├── Ingenerias.tsx      # Wrapper para Ingenierías
+│   │   ├── Biomedicas.tsx      # Wrapper para Biomédicas
+│   │   ├── Sociales.tsx        # Wrapper para Sociales
+│   │   └── NotFound.tsx        # Página 404
+│   ├── services/
+│   │   └── api.ts              # Llamadas a Google Apps Script
+│   ├── types/
+│   │   └── index.ts            # Tipos TypeScript
+│   ├── utils/
+│   │   └── constants.ts        # URLs y configuración
+│   ├── App.tsx                 # Rutas principales
+│   ├── main.tsx                # Entry point
+│   └── index.css               # Estilos globales
+├── api.gs                      # Código del backend (Google Apps Script)
+├── vite.config.ts              # Configuración de Vite
+├── tsconfig.json               # Configuración TypeScript
+└── package.json
+```
+
+## Archivos Clave para Modificaciones
+
+### `src/utils/constants.ts`
+```typescript
+// URL de la API de Google Apps Script
+export const API_BASE_URL = 'https://script.google.com/macros/s/[SCRIPT_ID]/exec';
+
+// Enlaces externos (WhatsApp, temarios, etc.)
+export const EXTERNAL_LINKS = {
+  temario: 'https://sites.google.com/...',
+  tutorial: 'https://sites.google.com/...',
+  soporte: 'https://wa.link/coi3ki',           // Soporte WhatsApp
+  packCepreuna: 'https://wa.link/lb7rpi',      // Inscripciones
+  temarioGeneral: 'https://sites.google.com/...',
+};
+```
+
+### `src/index.css`
+Contiene todos los estilos del proyecto:
+- Variables CSS (colores por área, breakpoints)
+- Estilos del login
+- Estilos del header y sidebar
+- Estilos de la tabla y cards móvil
+- Estilos de botones de acción (PDF, Solucionario, Quiz)
+- Media queries para responsive
+
+### `vite.config.ts`
+- `base: '/aula-sinapsis/'` - Path base para GitHub Pages
+- Plugin proxy para desarrollo local (evita CORS)
+
+## Sistema de Autenticación
+
+### Flujo de Login
+1. Usuario ingresa correo
+2. Se consulta la hoja USUARIOS en Google Sheets
+3. Si existe, retorna: `{ usuario, email, areas: [...], ciclo }`
+4. El usuario puede tener acceso a múltiples áreas
+
+### Estructura de Usuario (respuesta de API)
+```typescript
+interface User {
+  email: string;
+  usuario: string;
+  areas: ('Ingenerias' | 'Biomedicas' | 'Sociales')[];  // Array de áreas
+  ciclo: string;
+}
+```
+
+### Hoja USUARIOS en Google Sheets
+| CORREO | USUARIO | AREA | CICLO |
+|--------|---------|------|-------|
+| juan@gmail.com | Juan Pérez | Ingenerias | INTENSIVO |
+| maria@gmail.com | María López | Biomedicas,Sociales | REGULAR |
+| admin@gmail.com | Admin | Ingenerias,Biomedicas,Sociales | TODOS |
+
+**Nota:** Para múltiples áreas, separar con coma sin espacios.
+
+## Backend (Google Apps Script)
+
+### URL de la API
+```
+https://script.google.com/macros/s/AKfycbwyHmnI4nmmYxWvy4yjniQz7mKw2fwMppCOyZUTM7e30oZjXybkqDEKR_tEDQQ16Pl9dA/exec
+```
+
+### Endpoints
+| Acción | Parámetros | Descripción |
+|--------|------------|-------------|
+| `?action=login&email=X` | email | Autenticar usuario |
+| `?action=weeks` | - | Listar semanas disponibles |
+| `?action=data&week=X&area=Y` | week, area | Obtener datos de semana |
+
+### Estructura del Google Sheets
+- **Hojas de semanas**: SEMANA 1, SEMANA 2, etc.
+- **Hoja USUARIOS**: Registro de usuarios autorizados
+
+### Columnas de cada semana
+| CICLO | Curso | Tema | Subtema | Area | PDF CEPRE | Solucionario | Quizizz |
+|-------|-------|------|---------|------|-----------|--------------|---------|
+| (URL imagen) | Matemática | Álgebra | Ecuaciones | Ingenerias | (URL Drive) | (URL Drive) | (URL Quizizz) |
+
+## Límites y Capacidad
+
+### Google Apps Script (Backend)
+| Cuenta | Llamadas/día | Simultáneas |
+|--------|--------------|-------------|
+| Gmail gratuito | ~20,000 | ~30 |
+| Google Workspace | ~100,000 | Mayor |
+
+### Recomendaciones
+- **50-100 usuarios activos**: Sin problemas
+- **Más usuarios**: Considerar aumentar caché o migrar backend
+
+## Desarrollo Local
+
+```bash
+# Instalar dependencias
+npm install
+
+# Iniciar servidor de desarrollo
+npm run dev
+
+# El servidor inicia en http://localhost:3000
+```
+
+### Proxy en Desarrollo
+En desarrollo, las llamadas a `/api` son redirigidas a Google Apps Script mediante un plugin en `vite.config.ts` para evitar problemas de CORS.
+
+## Deploy
+
+### Automático (Recomendado)
+Cada push a `main` dispara GitHub Actions que:
+1. Instala dependencias
+2. Compila el proyecto
+3. Despliega a GitHub Pages
+
+### Manual
+```bash
+# Compilar
+npm run build
+
+# El contenido de dist/ se puede desplegar en cualquier hosting
+```
+
+## Scripts Disponibles
+
+| Script | Descripción |
+|--------|-------------|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Compilar para producción |
+| `npm run preview` | Preview del build |
+| `npm run deploy` | Deploy manual con gh-pages |
+
+## Colores por Área
+
+```css
+--ingenerias-color: #fd7e14;   /* Naranja */
+--biomedicas-color: #20c997;   /* Verde/Teal */
+--sociales-color: #6f42c1;     /* Púrpura */
+```
+
+## Modificaciones Comunes
+
+### Cambiar enlaces de WhatsApp
+Editar `src/utils/constants.ts`:
+```typescript
+export const EXTERNAL_LINKS = {
+  soporte: 'https://wa.link/NUEVO_LINK',
+  packCepreuna: 'https://wa.link/OTRO_LINK',
+};
+```
+
+### Agregar nueva semana
+Solo agregar una nueva hoja en Google Sheets con nombre "SEMANA X".
+
+### Cambiar estilos
+Editar `src/index.css`. Las clases principales:
+- `.login-*` - Estilos del login
+- `.sidebar-*` - Estilos del sidebar
+- `.modern-table` - Estilos de la tabla
+- `.course-card` - Estilos de cards móvil
+- `.action-btn` - Botones de PDF, Solución, Quiz
+
+### Agregar nuevo enlace rápido
+Editar `src/components/Sidebar.tsx` en la sección "Enlaces Rápidos".
 
 ## Soporte
 
-Para soporte técnico: https://wa.link/l9jimm
+- **WhatsApp Soporte**: https://wa.link/coi3ki
+- **Inscripciones**: https://wa.link/lb7rpi
+
+## Historial de Cambios
+
+### v1.0.0 (2025-01)
+- Sistema de autenticación multi-área
+- Vista responsiva (tabla desktop, cards móvil)
+- Filtros por semana y área
+- Deploy automático en GitHub Pages
+- Integración con Google Apps Script
